@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeu - Nerfs crâniens</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #edf3fc;
+    color: #172c50;
+}
+
+.container {
+    max-width: 1500px;
+    margin: auto;
+}
+
+.header {
+    background: linear-gradient(120deg, #123b79, #285db0);
+    color: white;
+    padding: 28px;
+    border-radius: 18px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 15px #193d7025;
+}
+
+.header h1 {
+    margin: 0 0 8px;
+    font-size: 27px;
+}
+
+.header p {
+    margin: 0;
+    color: #d9e8ff;
+}
+
+.score-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.score {
+    background: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: bold;
+    color: #17458b;
+    box-shadow: 0 2px 8px #173b7015;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px #193d7018;
+}
+
+table {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+    background: white;
+}
+
+thead th {
+    background: #17458b;
+    color: white;
+    padding: 17px 12px;
+    text-align: left;
+    font-size: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+thead th:first-child {
+    width: 18%;
+}
+
+thead th:nth-child(2),
+thead th:nth-child(3) {
+    width: 41%;
+}
+
+tbody tr:nth-child(even) {
+    background: #f0f5fc;
+}
+
+tbody tr:hover {
+    background: #e4edfc;
+}
+
+td {
+    padding: 11px;
+    border-bottom: 1px solid #d8e3f2;
+    vertical-align: middle;
+}
+
+.nerf {
+    font-weight: 700;
+    color: #153e7b;
+    font-size: 14px;
+    min-width: 180px;
+}
+
+select {
+    width: 100%;
+    padding: 11px 9px;
+    border: 1.5px solid #b9cce7;
+    border-radius: 8px;
+    background: white;
+    color: #243b60;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+    transition: 0.2s;
+}
+
+select:focus {
+    border-color: #245bb0;
+    box-shadow: 0 0 0 3px #245bb022;
+}
+
+select.correct {
+    border: 2px solid #15965d;
+    background: #e6f7ef;
+    color: #11663f;
+}
+
+select.incorrect {
+    border: 2px solid #d94b56;
+    background: #fff0f0;
+    color: #a52b35;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.correct-btn {
+    background: #174b98;
+    color: white;
+}
+
+.reset-btn {
+    background: #dce8fa;
+    color: #17458b;
+}
+
+.feedback {
+    text-align: center;
+    margin-top: 20px;
+    padding: 17px;
+    border-radius: 12px;
+    font-weight: 700;
+    display: none;
+}
+
+.feedback.visible {
+    display: block;
+}
+
+.feedback.good {
+    background: #e2f6eb;
+    color: #137849;
+}
+
+.feedback.bad {
+    background: #fff0ed;
+    color: #a83a36;
+}
+
+@media(max-width: 650px) {
+    body {
+        padding: 10px;
+    }
+    .header h1 {
+        font-size: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>Les nerfs crâniens</h1>
+        <p>Associe chaque nerf crânien à son origine profonde et à son origine apparente.</p>
+    </div>
+
+    <div class="score-area">
+        <div class="score" id="score">Score : — / 24</div>
+        <div class="score" id="progress">Réponses : 0 / 24</div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nerf crânien</th>
+                    <th>Origine profonde (noyaux)</th>
+                    <th>Origine apparente (émergence)</th>
+                </tr>
+            </thead>
+            <tbody id="game"></tbody>
+        </table>
+    </div>
+
+    <div class="buttons">
+        <button class="correct-btn" onclick="correctGame()">
+            Corriger
+        </button>
+        <button class="reset-btn" onclick="resetGame()">
+            Recommencer
+        </button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+
+</div>
+
+<script>
+const data = [
+{
+    nerve: "I - Olfactif",
+    deep: "Bulbe olfactif (télencéphale)",
+    apparent: "Face inférieure des bulbes olfactifs (lames criblées)"
+},
+{
+    nerve: "II - Optique",
+    deep: "Cellules ganglionnaires de la rétine (diencéphale)",
+    apparent: "Chiasma optique, face basale du cerveau"
+},
+{
+    nerve: "III - Oculomoteur",
+    deep: "Mésencéphale (noyau moteur oculomoteur + accessoire parasympathique)",
+    apparent: "Fosse inter-pédonculaire, partie antérieure du mésencéphale"
+},
+{
+    nerve: "IV - Trochléaire",
+    deep: "Mésencéphale (noyau du trochléaire)",
+    apparent: "Face postérieure du mésencéphale, sous colliculus inférieur"
+},
+{
+    nerve: "V - Trijumeau",
+    deep: "Pont (noyaux moteur, principal, spinal, mésencéphalique)",
+    apparent: "Partie latérale du pont"
+},
+{
+    nerve: "VI - Abducens",
+    deep: "Pont (noyau du VI, plancher du 4e ventricule)",
+    apparent: "Sillon bulbo-pontique, extrémité médiale"
+},
+{
+    nerve: "VII - Facial",
+    deep: "Pont (noyaux moteur facial, supérieur parasymp, gustatif)",
+    apparent: "Sillon bulbo-pontique, entre VI et VIII"
+},
+{
+    nerve: "VIII - Vestibulo-cochléaire",
+    deep: "Pont/bulbe (noyaux vestibulaires, cochléaires)",
+    apparent: "Sillon bulbo-pontique, extrémité latérale"
+},
+{
+    nerve: "IX - Glossopharyngien",
+    deep: "Bulbe (noyaux ambigu, salivatoire, tractus solitaire)",
+    apparent: "Sillon latéral postérieur du bulbe"
+},
+{
+    nerve: "X - Vague",
+    deep: "Bulbe (noyaux ambigu, dorsal, tractus solitaire)",
+    apparent: "Sillon latéral postérieur du bulbe"
+},
+{
+    nerve: "XI - Accessoire",
+    deep: "Bulbe et moelle cervicale (noyaux ambigu et spinal)",
+    apparent: "Sillon latéral postérieur du bulbe"
+},
+{
+    nerve: "XII - Hypoglosse",
+    deep: "Bulbe (noyau du XII, plancher du 4e ventricule)",
+    apparent: "Sillon pré-olivaire, face antérieure du bulbe"
+}
+];
+
+let deepOptions = [];
+let apparentOptions = [];
+
+function shuffle(array) {
+    let arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function createGame() {
+    deepOptions = shuffle(data.map(x => x.deep));
+    apparentOptions = shuffle(data.map(x => x.apparent));
+
+    const tbody = document.getElementById("game");
+    tbody.innerHTML = "";
+
+    data.forEach((item, index) => {
+        let row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td class="nerf">${item.nerve}</td>
+
+            <td>
+                <select id="deep-${index}" onchange="updateProgress()">
+                    <option value="">-- Choisir une origine --</option>
+                    ${deepOptions.map(option =>
+                        `<option value="${escapeHTML(option)}">${escapeHTML(option)}</option>`
+                    ).join("")}
+                </select>
+            </td>
+
+            <td>
+                <select id="apparent-${index}" onchange="updateProgress()">
+                    <option value="">-- Choisir une origine --</option>
+                    ${apparentOptions.map(option =>
+                        `<option value="${escapeHTML(option)}">${escapeHTML(option)}</option>`
+                    ).join("")}
+                </select>
+            </td>
+        `;
+
+        tbody.appendChild(row);
+    });
+
+    document.getElementById("score").textContent = "Score : — / 24";
+    document.getElementById("feedback").className = "feedback";
+    updateProgress();
+}
+
+function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function updateProgress() {
+    let answered = 0;
+
+    data.forEach((item, i) => {
+        if (document.getElementById(`deep-${i}`).value) answered++;
+        if (document.getElementById(`apparent-${i}`).value) answered++;
+    });
+
+    document.getElementById("progress").textContent =
+        `Réponses : ${answered} / 24`;
+}
+
+function correctGame() {
+    let score = 0;
+    let answered = 0;
+
+    data.forEach((item, i) => {
+        const deep = document.getElementById(`deep-${i}`);
+        const apparent = document.getElementById(`apparent-${i}`);
+
+        deep.classList.remove("correct", "incorrect");
+        apparent.classList.remove("correct", "incorrect");
+
+        if (deep.value !== "") {
+            answered++;
+            if (deep.value === item.deep) {
+                score++;
+                deep.classList.add("correct");
+            } else {
+                deep.classList.add("incorrect");
+            }
+        }
+
+        if (apparent.value !== "") {
+            answered++;
+            if (apparent.value === item.apparent) {
+                score++;
+                apparent.classList.add("correct");
+            } else {
+                apparent.classList.add("incorrect");
+            }
+        }
+    });
+
+    document.getElementById("score").textContent =
+        `Score : ${score} / 24`;
+
+    const feedback = document.getElementById("feedback");
+    feedback.className = "feedback visible";
+
+    if (score === 24) {
+        feedback.classList.add("good");
+        feedback.textContent =
+            "Excellent ! Tu maîtrises parfaitement les origines des nerfs crâniens !";
+    } else {
+        feedback.classList.add("bad");
+        feedback.textContent =
+            `${score} bonnes réponses sur 24. ${24 - answered} réponse(s) non remplie(s). Les réponses incorrectes sont en rouge et les bonnes en vert.`;
+    }
+}
+
+function resetGame() {
+    createGame();
+}
+
+createGame();
+</script>
+</body>
+</html>
